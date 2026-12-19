@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="uBg" cx="50%" cy="48%" r="65%">
+      <stop offset="0%" stop-color="#1A1525" />
+      <stop offset="55%" stop-color="#0D0C12" />
+      <stop offset="100%" stop-color="#07070A" />
+    </radialGradient>
+    <radialGradient id="uTeal" cx="50%" cy="42%" r="40%">
+      <stop offset="0%" stop-color="#5CC2C6" stop-opacity="0.32" />
+      <stop offset="100%" stop-color="#5CC2C6" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="uGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F0D49B" />
+      <stop offset="100%" stop-color="#B08444" />
+    </linearGradient>
+    <linearGradient id="uRose" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E33B57" />
+      <stop offset="100%" stop-color="#8C142B" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#uBg)" />
+  <rect width="512" height="512" rx="112" fill="url(#uTeal)" />
+  <!-- Pocket watch bow & crown -->
+  <circle cx="256" cy="76" r="24" fill="none" stroke="url(#uGold)" stroke-width="7" />
+  <rect x="242" y="96" width="28" height="22" rx="4" fill="url(#uGold)" />
+  <!-- Outer antique pocket watch bezel -->
+  <circle cx="256" cy="278" r="168" fill="#0B0A10" stroke="url(#uGold)" stroke-width="6" />
+  <circle cx="256" cy="278" r="146" fill="none" stroke="#F2EAD8" stroke-opacity="0.22" stroke-width="2" stroke-dasharray="4 7" />
+  <!-- Victorian Keyhole silhouette in center -->
+  <path d="M 256 196 A 46 46 0 1 1 226 276 L 208 366 L 304 366 L 286 276 A 46 46 0 0 1 256 196 Z" fill="#171422" stroke="#D9B26F" stroke-width="3" />
+  <!-- Cheshire crescent moon inside keyhole -->
+  <path d="M 268 214 A 30 30 0 1 0 286 264 A 24 24 0 1 1 268 214 Z" fill="#5CC2C6" />
+  <!-- Crimson painted rose drop at bottom of keyhole -->
+  <path d="M 256 292 C 256 292 276 318 276 332 A 20 20 0 1 1 236 332 C 236 318 256 292 256 292 Z" fill="url(#uRose)" />
+</svg>
