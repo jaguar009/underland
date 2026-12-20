@@ -11,7 +11,7 @@ import { CycleStore } from '../store/useCycleStore';
 import { CycleRecord } from '../types/cycle';
 import { diffDays, formatShortDate } from '../utils/dateUtils';
 import { ALL_TAG_LABELS, PHASE_INFO } from '../data/catalogs';
-import { AbsolemButterflyIcon } from './BurtonOrnaments';
+import { AbsolemButterflyIcon, StorybookBanner } from './BurtonOrnaments';
 
 interface AnalyticsViewProps {
   store: CycleStore;
@@ -399,16 +399,17 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ store, onOpenDocto
 
       {/* CHART 2: Symptothermal BBT + Coverline Chart */}
       <section className="velvet-card cheshire-edge">
+        <StorybookBanner
+          art="phase-ovulation"
+          height={82}
+          eyebrow="Método Sintotérmico"
+          caption="Curva de Temperatura Basal (BBT)"
+        />
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 10 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Thermometer size={17} color="#D9B26F" />
-            <div>
-              <h2 className="font-editorial" style={{ margin: 0, fontSize: '1.18rem', fontWeight: 600 }}>
-                Curva de Temperatura Basal (BBT)
-              </h2>
-              <div style={{ fontSize: '0.72rem', color: 'var(--ash)' }}>
-                Confirma que realmente hubo ovulación con línea base (coverline)
-              </div>
+            <Thermometer size={16} color="#D9B26F" />
+            <div style={{ fontSize: '0.72rem', color: 'var(--ash)' }}>
+              Confirma que realmente hubo ovulación con línea base (coverline)
             </div>
           </div>
           {cyclesWithBbt.length > 1 && (

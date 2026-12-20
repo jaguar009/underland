@@ -21,7 +21,7 @@ import { PinLockScreen } from './components/PinLockScreen';
 import { IosInstallModal } from './components/IosInstallModal';
 import { DoctorReportModal } from './components/DoctorReportModal';
 import { OvulationGuideModal } from './components/OvulationGuideModal';
-import { KeyholeCrest } from './components/BurtonOrnaments';
+import { KeyholeCrest, WonderlandMotes } from './components/BurtonOrnaments';
 
 type TabId = 'today' | 'calendar' | 'log' | 'analytics' | 'settings';
 
@@ -64,6 +64,16 @@ export function App() {
     document.documentElement.scrollTop = 0;
   }, [activeTab]);
 
+  // Apply chosen Tim Burton atmospheric mood palette
+  useEffect(() => {
+    const mood = store.settings.themeMood || 'underland';
+    if (mood === 'underland') {
+      document.documentElement.removeAttribute('data-mood');
+    } else {
+      document.documentElement.setAttribute('data-mood', mood);
+    }
+  }, [store.settings.themeMood]);
+
   const openLogForDate = (date?: string, focus?: 'flow' | 'biomarkers') => {
     setLogDate(date || store.todayISO);
     setLogFocus(focus);
@@ -98,7 +108,14 @@ export function App() {
   }
 
   return (
-    <div className="app-shell">
+    <>
+      <div
+        className="underland-backdrop no-print"
+        style={{ backgroundImage: "url('./art/hero-underland.webp')" }}
+        aria-hidden="true"
+      />
+      <WonderlandMotes />
+      <div className="app-shell">
       {/* Toast Feedback */}
       {toast && (
         <div className="toast-pill" role="status">
@@ -289,6 +306,7 @@ export function App() {
         />
       )}
     </div>
+    </>
   );
 }
 

@@ -18,9 +18,9 @@ import {
   Upload,
 } from 'lucide-react';
 import { CycleStore, hashPin } from '../store/useCycleStore';
-import { IrregularProfile } from '../types/cycle';
+import { IrregularProfile, ThemeMood } from '../types/cycle';
 import { getShareOrigin } from '../services/cloudSync';
-import { BurtonDivider } from './BurtonOrnaments';
+import { BurtonDivider, StorybookBanner } from './BurtonOrnaments';
 
 interface SettingsViewProps {
   store: CycleStore;
@@ -221,6 +221,12 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
       {/* SECTION 0: REAL-TIME CLOUDFLARE D1 SYNC & PARTNER PAIRING */}
       <section className="velvet-card cheshire-edge">
+        <StorybookBanner
+          art="keyhole-portal"
+          height={86}
+          eyebrow="Puente Entre Dos Teléfonos"
+          caption="Sincronización en Tiempo Real"
+        />
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 10 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <Cloud size={18} color="#5CC2C6" />
@@ -670,6 +676,29 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <div>
+            <label style={{ display: 'block', fontSize: '0.76rem', color: 'var(--ash)', marginBottom: 5 }}>
+              Atmósfera gótica de Underland
+            </label>
+            <div className="chip-grid">
+              {(
+                [
+                  { id: 'underland', label: '♠ Subtierra Clásico' },
+                  { id: 'red_queen', label: '♥ Reina Roja (Carmesí)' },
+                  { id: 'cheshire', label: '☾ Bosque de Cheshire' },
+                ] as Array<{ id: ThemeMood; label: string }>
+              ).map((m) => (
+                <button
+                  key={m.id}
+                  className={`goth-chip ${(settings.themeMood || 'underland') === m.id ? 'active' : ''}`}
+                  onClick={() => updateSettings({ themeMood: m.id })}
+                >
+                  {m.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
           <div>
             <label style={{ display: 'block', fontSize: '0.76rem', color: 'var(--ash)', marginBottom: 5 }}>
               Nombre o apodo (opcional, para saludos y reportes)

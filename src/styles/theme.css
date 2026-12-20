@@ -68,13 +68,132 @@ body {
   min-height: 100dvh;
 }
 
+/* Optional Tim Burton Atmospheric Mood Presets */
+:root[data-mood='red_queen'] {
+  --cheshire-teal: #d97c8e;
+  --cheshire-soft: #c9949f;
+  --border-brass: rgba(227, 59, 87, 0.34);
+  --border-cheshire: rgba(227, 59, 87, 0.38);
+}
+
+:root[data-mood='cheshire'] {
+  --crimson: #8f235b;
+  --crimson-bright: #d94c8e;
+  --border-brass: rgba(92, 194, 198, 0.32);
+  --brass-gold: #8ee3e6;
+}
+
 body {
   background:
-    radial-gradient(ellipse 80% 45% at 50% -8%, rgba(92, 194, 198, 0.11), transparent 62%),
-    radial-gradient(ellipse 65% 40% at 85% 18%, rgba(184, 29, 56, 0.12), transparent 65%),
-    radial-gradient(ellipse 70% 50% at 15% 82%, rgba(90, 56, 105, 0.14), transparent 70%),
+    radial-gradient(ellipse 80% 45% at 50% -8%, rgba(92, 194, 198, 0.13), transparent 62%),
+    radial-gradient(ellipse 65% 40% at 85% 18%, rgba(184, 29, 56, 0.14), transparent 65%),
+    radial-gradient(ellipse 70% 50% at 15% 82%, rgba(90, 56, 105, 0.16), transparent 70%),
     var(--bg-void);
   background-attachment: fixed;
+}
+
+/* Midnight Underland Forest Ambient Veil behind the app */
+.underland-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-size: cover;
+  background-position: center top;
+  opacity: 0.34;
+  filter: saturate(1.08) contrast(1.06);
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.55) 42%, rgba(0, 0, 0, 0.16) 100%);
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.55) 42%, rgba(0, 0, 0, 0.16) 100%);
+}
+
+/* Gentle drifting Underland fireflies / silver dust motes */
+.wonderland-motes {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.mote {
+  position: absolute;
+  border-radius: 50%;
+  opacity: 0;
+  animation: moteFloat var(--dur, 11s) ease-in-out infinite;
+  animation-delay: var(--delay, 0s);
+}
+
+@keyframes moteFloat {
+  0% {
+    transform: translateY(16px) translateX(0) scale(0.7);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.68;
+  }
+  70% {
+    opacity: 0.42;
+  }
+  100% {
+    transform: translateY(-85px) translateX(14px) scale(1.1);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mote {
+    animation: none;
+    opacity: 0.2;
+  }
+}
+
+/* Storybook Illustrated Banner inside Velvet Cards */
+.storybook-banner {
+  position: relative;
+  margin: -16px -16px 12px -16px;
+  overflow: hidden;
+  border-bottom: 1px solid rgba(217, 178, 111, 0.18);
+  background: #09080f;
+}
+
+.storybook-banner img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 35%;
+  filter: contrast(1.06) saturate(1.08);
+  transform: scale(1.02);
+  transition: transform 0.6s ease;
+}
+
+.storybook-banner-fade {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 18%, transparent 35%, rgba(7, 7, 10, 0.58) 100%),
+    linear-gradient(180deg, rgba(7, 7, 10, 0.12) 0%, rgba(14, 13, 21, 0.36) 52%, rgba(16, 15, 24, 0.98) 100%);
+  pointer-events: none;
+}
+
+.storybook-banner-caption {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 10px;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.suit-watermark {
+  font-family: Georgia, serif;
+  letter-spacing: 0.38em;
+  font-size: 0.66rem;
+  color: rgba(217, 178, 111, 0.45);
+  user-select: none;
 }
 
 /* Subtle gothic storybook parchment-grain atmospheric veil */
@@ -187,13 +306,15 @@ body::before {
 /* Velvet Gothic Cards */
 .velvet-card {
   position: relative;
-  background: linear-gradient(160deg, rgba(25, 23, 36, 0.92) 0%, rgba(15, 14, 22, 0.96) 100%);
+  background: linear-gradient(160deg, rgba(22, 20, 33, 0.88) 0%, rgba(12, 11, 19, 0.95) 100%);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border: 1px solid var(--border-subtle);
-  border-radius: 20px;
+  border-radius: 22px;
   padding: 16px;
   box-shadow:
-    inset 0 1px 0 rgba(242, 234, 216, 0.06),
-    0 10px 30px rgba(0, 0, 0, 0.45);
+    inset 0 1px 0 rgba(242, 234, 216, 0.08),
+    0 14px 36px rgba(0, 0, 0, 0.56);
   overflow: hidden;
 }
 

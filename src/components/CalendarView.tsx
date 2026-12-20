@@ -19,7 +19,7 @@ import {
 } from '../utils/dateUtils';
 import { ALL_TAG_LABELS, FLOW_OPTIONS, LH_TEST_OPTIONS, MUCUS_OPTIONS, PHASE_INFO } from '../data/catalogs';
 import { getMoonPhase } from '../utils/moonPhase';
-import { MoonPhaseGlyph, PaintedRoseGlyph } from './BurtonOrnaments';
+import { MoonPhaseGlyph, PaintedRoseGlyph, StorybookBanner } from './BurtonOrnaments';
 
 interface CalendarViewProps {
   store: CycleStore;
@@ -142,6 +142,13 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ store, onOpenLog }) 
 
       {/* Month Card */}
       <section className="velvet-card brass-edge" style={{ padding: '14px 12px 16px' }}>
+        <StorybookBanner
+          art="keyhole-portal"
+          height={92}
+          showSuits
+          eyebrow="El Tiempo de Subtierra"
+          caption={formatMonthYear(viewYear, viewMonth)}
+        />
         {/* Month Nav */}
         <div
           style={{

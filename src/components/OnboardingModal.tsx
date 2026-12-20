@@ -18,7 +18,7 @@ import {
   PERSONAL_PMS_SIGN_OPTIONS,
   TRACKING_DEPTH_OPTIONS,
 } from '../data/catalogs';
-import { KeyholeCrest } from './BurtonOrnaments';
+import { KeyholeCrest, StorybookBanner } from './BurtonOrnaments';
 
 interface OnboardingModalProps {
   store: CycleStore;
@@ -208,22 +208,27 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
       style={{ alignItems: 'center', background: 'rgba(5, 5, 8, 0.97)', animation: 'none' }}
     >
       <div className="modal-sheet gothic-frame" style={{ maxWidth: 440 }}>
-        <div className="harlequin-strip" style={{ marginBottom: 12 }} />
-
-        {/* Header + Progress Bar */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <KeyholeCrest size={30} />
-            <span className="font-caps" style={{ fontSize: '0.72rem', color: 'var(--brass-gold)' }}>
-              {currentMeta.k}
-            </span>
-          </div>
-          {isRecalibration && onClose && (
-            <button className="icon-btn" style={{ minWidth: 32, height: 32, padding: 0 }} onClick={onClose}>
-              <X size={15} />
-            </button>
-          )}
-        </div>
+        <StorybookBanner
+          art={step === 1 ? 'keyhole-portal' : step === 2 ? 'phase-fertile' : step === 3 ? 'phase-menstrual' : 'phase-ovulation'}
+          height={102}
+          edgeBleed="modal"
+          showSuits
+          eyebrow={currentMeta.k}
+          caption="Underland · El Reloj Lunar de Alicia"
+          rightSlot={
+            isRecalibration && onClose ? (
+              <button
+                className="icon-btn"
+                style={{ minWidth: 30, height: 30, padding: 0, background: 'rgba(7,7,10,0.75)' }}
+                onClick={onClose}
+              >
+                <X size={14} />
+              </button>
+            ) : (
+              <KeyholeCrest size={30} />
+            )
+          }
+        />
 
         {/* 4-Step Progress Segments */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 6, marginBottom: 14 }}>

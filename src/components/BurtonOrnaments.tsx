@@ -175,3 +175,183 @@ export const MoonPhaseGlyph: React.FC<{ symbol: MoonPhaseInfo['symbol']; size?: 
     </svg>
   );
 };
+
+/** Signature Tim Burton curling wrought-iron spiral filigree corners */
+export const BurtonCornerFiligree: React.FC = () => (
+  <>
+    <svg
+      width="42"
+      height="42"
+      viewBox="0 0 42 42"
+      fill="none"
+      aria-hidden="true"
+      style={{ position: 'absolute', top: 6, left: 6, zIndex: 3, pointerEvents: 'none', opacity: 0.72 }}
+    >
+      <path
+        d="M2 30 C2 14, 6 4, 24 3 C31 2.8, 35 6, 33 10 C31.5 13, 27 12.5, 27.5 9.5 C27.8 7.5, 30 7.5, 30.2 9"
+        stroke="#D9B26F"
+        strokeWidth="1.15"
+        strokeLinecap="round"
+      />
+      <path
+        d="M7 18 C7 11, 11 7, 19 7"
+        stroke="#F2EAD8"
+        strokeOpacity="0.35"
+        strokeWidth="0.9"
+        strokeLinecap="round"
+      />
+      <circle cx="8" cy="8" r="1.5" fill="#D9B26F" />
+    </svg>
+    <svg
+      width="42"
+      height="42"
+      viewBox="0 0 42 42"
+      fill="none"
+      aria-hidden="true"
+      style={{
+        position: 'absolute',
+        top: 6,
+        right: 6,
+        zIndex: 3,
+        pointerEvents: 'none',
+        opacity: 0.72,
+        transform: 'scaleX(-1)',
+      }}
+    >
+      <path
+        d="M2 30 C2 14, 6 4, 24 3 C31 2.8, 35 6, 33 10 C31.5 13, 27 12.5, 27.5 9.5 C27.8 7.5, 30 7.5, 30.2 9"
+        stroke="#D9B26F"
+        strokeWidth="1.15"
+        strokeLinecap="round"
+      />
+      <path
+        d="M7 18 C7 11, 11 7, 19 7"
+        stroke="#F2EAD8"
+        strokeOpacity="0.35"
+        strokeWidth="0.9"
+        strokeLinecap="round"
+      />
+      <circle cx="8" cy="8" r="1.5" fill="#D9B26F" />
+    </svg>
+  </>
+);
+
+export type WonderlandArtKey =
+  | 'hero-underland'
+  | 'phase-menstrual'
+  | 'phase-fertile'
+  | 'phase-ovulation'
+  | 'phase-luteal'
+  | 'keyhole-portal';
+
+/** Art-directed Tim Burton Alice in Wonderland card header illustration */
+export const StorybookBanner: React.FC<{
+  art: WonderlandArtKey;
+  height?: number;
+  eyebrow?: string;
+  caption?: string;
+  rightSlot?: React.ReactNode;
+  showSuits?: boolean;
+  edgeBleed?: 'card' | 'modal';
+}> = ({
+  art,
+  height = 112,
+  eyebrow,
+  caption,
+  rightSlot,
+  showSuits = false,
+  edgeBleed = 'card',
+}) => {
+  const bleedStyle: React.CSSProperties =
+    edgeBleed === 'modal'
+      ? { margin: '-20px -18px 14px -18px', height, borderRadius: '22px 22px 0 0' }
+      : { height };
+
+  return (
+    <div className="storybook-banner" style={bleedStyle}>
+      <img src={`./art/${art}.webp`} alt="" aria-hidden="true" loading="eager" />
+      <div className="storybook-banner-fade" />
+      <BurtonCornerFiligree />
+      {showSuits && (
+        <div
+          className="suit-watermark"
+          style={{
+            position: 'absolute',
+            top: 9,
+            left: '50%',
+            transform: 'translateX(-50%)',
+            zIndex: 3,
+          }}
+        >
+          ♠ ♥ ♣ ♦
+        </div>
+      )}
+      {(eyebrow || caption || rightSlot) && (
+        <div className="storybook-banner-caption">
+          <div>
+            {eyebrow && (
+              <div
+                className="font-caps"
+                style={{ fontSize: '0.65rem', color: 'var(--brass-gold)', marginBottom: 2 }}
+              >
+                {eyebrow}
+              </div>
+            )}
+            {caption && (
+              <div
+                className="font-editorial"
+                style={{
+                  fontStyle: 'italic',
+                  fontSize: '1.08rem',
+                  fontWeight: 500,
+                  color: 'var(--ivory)',
+                  lineHeight: 1.15,
+                  textShadow: '0 2px 10px rgba(0,0,0,0.9)',
+                }}
+              >
+                {caption}
+              </div>
+            )}
+          </div>
+          {rightSlot}
+        </div>
+      )}
+    </div>
+  );
+};
+
+/** Floating bioluminescent Underland fireflies / dust motes */
+export const WonderlandMotes: React.FC = () => {
+  const motes = [
+    { left: '10%', top: '28%', size: 3, color: '#5CC2C6', dur: '11s', delay: '0s' },
+    { left: '84%', top: '22%', size: 3.5, color: '#D9B26F', dur: '13s', delay: '2s' },
+    { left: '22%', top: '62%', size: 2.5, color: '#F2EAD8', dur: '9.5s', delay: '4s' },
+    { left: '74%', top: '54%', size: 3, color: '#5CC2C6', dur: '12s', delay: '1.5s' },
+    { left: '48%', top: '36%', size: 2.5, color: '#E33B57', dur: '14s', delay: '3.2s' },
+    { left: '90%', top: '76%', size: 3, color: '#D9B26F', dur: '10.5s', delay: '5s' },
+    { left: '14%', top: '82%', size: 2.5, color: '#5CC2C6', dur: '12.5s', delay: '6.5s' },
+  ];
+  return (
+    <div className="wonderland-motes no-print" aria-hidden="true">
+      {motes.map((m, i) => (
+        <span
+          key={i}
+          className="mote"
+          style={
+            {
+              left: m.left,
+              top: m.top,
+              width: m.size,
+              height: m.size,
+              background: m.color,
+              boxShadow: `0 0 ${m.size * 3.5}px ${m.color}`,
+              '--dur': m.dur,
+              '--delay': m.delay,
+            } as React.CSSProperties
+          }
+        />
+      ))}
+    </div>
+  );
+};
+

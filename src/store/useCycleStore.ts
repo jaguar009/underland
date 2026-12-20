@@ -47,6 +47,7 @@ export const DEFAULT_CLOUD_CONFIG: CloudSyncConfig = {
 
 export const DEFAULT_SETTINGS: UserSettings = {
   displayName: '',
+  themeMood: 'underland',
   irregularProfile: 'variable',
   irregularCauses: ['unknown_exploring'],
   contraceptionMode: 'none_or_barrier',

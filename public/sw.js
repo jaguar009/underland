@@ -1,4 +1,4 @@
-const CACHE_NAME = 'underland-pwa-v2';
+const CACHE_NAME = 'underland-pwa-v3';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -7,6 +7,12 @@ const CORE_ASSETS = [
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/favicon-32.png',
+  './art/hero-underland.webp',
+  './art/phase-menstrual.webp',
+  './art/phase-fertile.webp',
+  './art/phase-ovulation.webp',
+  './art/phase-luteal.webp',
+  './art/keyhole-portal.webp',
 ];
 
 self.addEventListener('install', (event) => {

@@ -30,7 +30,7 @@ import {
 } from '../data/catalogs';
 import { addDays, formatFullDate } from '../utils/dateUtils';
 import { getDaySummary } from '../engine/cycleEngine';
-import { AbsolemButterflyIcon, PaintedRoseGlyph } from './BurtonOrnaments';
+import { AbsolemButterflyIcon, PaintedRoseGlyph, StorybookBanner } from './BurtonOrnaments';
 
 interface LogViewProps {
   store: CycleStore;
@@ -149,15 +149,16 @@ export const LogView: React.FC<LogViewProps> = ({
 
       {/* SECTION 1: Menstrual Flow (Painted Crimson Roses) */}
       <section className="velvet-card crimson-edge">
+        <StorybookBanner
+          art="phase-menstrual"
+          height={86}
+          eyebrow="Jardín de la Reina Roja"
+          caption="Flujo Menstrual y Sangrado"
+        />
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
-          <PaintedRoseGlyph size={19} />
-          <div>
-            <h2 className="font-editorial" style={{ margin: 0, fontSize: '1.18rem', fontWeight: 600 }}>
-              Flujo Menstrual
-            </h2>
-            <div style={{ fontSize: '0.73rem', color: 'var(--ash)' }}>
-              El manchado se registra aparte y no rompe el cálculo del ciclo
-            </div>
+          <PaintedRoseGlyph size={17} />
+          <div style={{ fontSize: '0.73rem', color: 'var(--ash)' }}>
+            El manchado se registra aparte y no rompe el cálculo del ciclo
           </div>
         </div>
 
@@ -205,26 +206,27 @@ export const LogView: React.FC<LogViewProps> = ({
 
       {/* SECTION 2: Ovulation Biomarkers (Gold standard for Irregular Cycles) */}
       <section ref={bioRef} className="velvet-card cheshire-edge">
-        <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8, marginBottom: 10 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <AbsolemButterflyIcon size={20} color="#5CC2C6" />
-            <div>
-              <h2 className="font-editorial" style={{ margin: 0, fontSize: '1.18rem', fontWeight: 600 }}>
-                Señales de Ovulación
-              </h2>
-              <div style={{ fontSize: '0.73rem', color: 'var(--ash)' }}>
-                La mejor forma de saber si estás ovulando en un ciclo irregular
-              </div>
-            </div>
+        <StorybookBanner
+          art="phase-ovulation"
+          height={88}
+          eyebrow="Vuelo de Absolem"
+          caption="Señales de Ovulación"
+          rightSlot={
+            <button
+              className="icon-btn"
+              style={{ fontSize: '0.72rem', height: 30, padding: '0 9px', borderColor: 'rgba(92,194,198,0.45)', color: '#9DE6E8', background: 'rgba(7,7,10,0.75)' }}
+              onClick={onOpenOvulationGuide}
+              title="Cómo detectar ovulación en ciclos irregulares"
+            >
+              <BookOpen size={13} /> Guía
+            </button>
+          }
+        />
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
+          <AbsolemButterflyIcon size={18} color="#5CC2C6" />
+          <div style={{ fontSize: '0.73rem', color: 'var(--ash)' }}>
+            La mejor forma de saber si estás ovulando en un ciclo irregular
           </div>
-          <button
-            className="icon-btn"
-            style={{ fontSize: '0.72rem', height: 32, padding: '0 9px', borderColor: 'rgba(92,194,198,0.38)', color: '#9DE6E8' }}
-            onClick={onOpenOvulationGuide}
-            title="Cómo detectar ovulación en ciclos irregulares"
-          >
-            <BookOpen size={13} /> Guía
-          </button>
         </div>
 
         {/* 2A. Cervical Mucus */}

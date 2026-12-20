@@ -38,8 +38,10 @@ export const PinLockScreen: React.FC<PinLockScreenProps> = ({ onUnlock }) => {
         position: 'fixed',
         inset: 0,
         zIndex: 100,
-        background:
-          'radial-gradient(circle at 50% 25%, rgba(92,194,198,0.12), transparent 55%), #07070A',
+        backgroundImage:
+          "linear-gradient(180deg, rgba(7,7,10,0.68) 0%, rgba(7,7,10,0.92) 60%, #07070A 100%), url('./art/keyhole-portal.webp')",
+        backgroundSize: 'cover',
+        backgroundPosition: 'center top',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',

@@ -207,8 +207,11 @@ export type ContraceptionMode = 'none_or_barrier' | 'copper_iud' | 'hormonal';
 
 export type TrackingDepth = 'dates_only' | 'mucus_symptoms' | 'lh_strips' | 'symptothermal_bbt';
 
+export type ThemeMood = 'underland' | 'red_queen' | 'cheshire';
+
 export interface UserSettings {
   displayName: string;
+  themeMood?: ThemeMood;
   irregularProfile: IrregularProfile;
   /** Known or suspected causes (pcos, thyroid, stress, post_pill, weight_exercise, unknown) */
   irregularCauses: string[];

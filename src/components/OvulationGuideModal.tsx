@@ -1,6 +1,6 @@
 import React from 'react';
 import { Droplets, ShieldAlert, TestTube2, Thermometer, X } from 'lucide-react';
-import { AbsolemButterflyIcon, BurtonDivider } from './BurtonOrnaments';
+import { AbsolemButterflyIcon, BurtonDivider, StorybookBanner } from './BurtonOrnaments';
 
 interface OvulationGuideModalProps {
   onClose: () => void;
@@ -10,21 +10,23 @@ export const OvulationGuideModal: React.FC<OvulationGuideModalProps> = ({ onClos
   return (
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal-sheet" style={{ maxWidth: 460 }} onClick={(e) => e.stopPropagation()}>
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            marginBottom: 10,
-          }}
-        >
-          <span className="font-caps" style={{ fontSize: '0.76rem', color: 'var(--brass-gold)' }}>
-            Manual de Subtierra · Ciclos Irregulares
-          </span>
-          <button className="icon-btn" onClick={onClose} aria-label="Cerrar guía">
-            <X size={16} />
-          </button>
-        </div>
+        <StorybookBanner
+          art="phase-ovulation"
+          height={100}
+          edgeBleed="modal"
+          eyebrow="Manual de Subtierra · Ciclos Irregulares"
+          caption="Los Secretos de Absolem"
+          rightSlot={
+            <button
+              className="icon-btn"
+              style={{ minWidth: 32, height: 32, padding: 0, background: 'rgba(7,7,10,0.75)' }}
+              onClick={onClose}
+              aria-label="Cerrar guía"
+            >
+              <X size={15} />
+            </button>
+          }
+        />
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
           <AbsolemButterflyIcon size={28} color="#5CC2C6" />

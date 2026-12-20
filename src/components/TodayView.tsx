@@ -23,6 +23,8 @@ import {
   CheshireSmileGlyph,
   MoonPhaseGlyph,
   PaintedRoseGlyph,
+  StorybookBanner,
+  WonderlandArtKey,
 } from './BurtonOrnaments';
 import { ALL_TAG_LABELS, LH_TEST_OPTIONS, MUCUS_OPTIONS, PHASE_INFO, SENSATION_OPTIONS } from '../data/catalogs';
 import { formatDateRange, formatFullDate } from '../utils/dateUtils';
@@ -131,6 +133,29 @@ export const TodayView: React.FC<TodayViewProps> = ({
 
   const fert = fertilityCopy[prediction.fertilityToday] || fertilityCopy.unknown;
   const topAlert = prediction.alerts[0];
+
+  // Phase-reactive Tim Burton storybook artwork!
+  const phaseArtworkMap: Record<string, WonderlandArtKey> = {
+    menstrual: 'phase-menstrual',
+    follicular: 'hero-underland',
+    fertile: 'phase-fertile',
+    ovulation: 'phase-ovulation',
+    luteal: 'phase-luteal',
+    late: 'keyhole-portal',
+    unknown: 'keyhole-portal',
+  };
+  const heroArt: WonderlandArtKey = phaseArtworkMap[prediction.currentPhase] || 'keyhole-portal';
+
+  const phaseQuotes: Record<string, string> = {
+    menstrual: '«Hasta las rosas más oscuras de la Reina descansan antes de volver a florecer.»',
+    follicular: '«Tras el espejo comienza un nuevo ritmo; avanza sin prisa y escucha tu cuerpo.»',
+    fertile: '«En la niebla de Cheshire siempre brilla una señal clara para quien sabe mirar.»',
+    ovulation: '«Como Absolem abriendo sus alas: un instante luminoso en medio de la noche.»',
+    luteal: '«Es la hora del té en Subtierra: abrigo, silencio amable y cero exigencias de más.»',
+    late: '«En el País de las Maravillas el tiempo no obedece relojes ordinarios… y está bien.»',
+    unknown: '«Abre la cerradura: cada registro enseña a este reloj a leer tu propio tiempo.»',
+  };
+  const mirrorQuote = phaseQuotes[prediction.currentPhase] || phaseQuotes.unknown;
 
   return (
     <div className="screen-content">
@@ -249,29 +274,37 @@ export const TodayView: React.FC<TodayViewProps> = ({
         </section>
       )}
 
-      {/* HERO CARD: White Rabbit's Pocket Watch Cycle Dial */}
+      {/* HERO CARD: White Rabbit's Pocket Watch Cycle Dial + Phase-Reactive Burton Painting */}
       <section className="velvet-card brass-edge gothic-frame" style={{ padding: '16px 14px 18px' }}>
-        <div className="harlequin-strip" style={{ marginBottom: 10 }} />
+        <StorybookBanner
+          art={heroArt}
+          height={124}
+          showSuits
+          eyebrow={settings.discreetMode ? 'Bajo el Espejo' : `Capítulo Actual · ${phaseInfo.name}`}
+          caption={`«${settings.discreetMode ? 'Bajo el espejo nocturno' : phaseInfo.wonderlandChapter}»`}
+        />
 
-        <div style={{ textAlign: 'center', marginBottom: 2 }}>
-          <span
-            className="font-editorial"
-            style={{
-              fontStyle: 'italic',
-              fontSize: '0.98rem',
-              color: 'var(--brass-gold)',
-              letterSpacing: '0.02em',
-            }}
-          >
-            «{settings.discreetMode ? 'Bajo el espejo nocturno' : phaseInfo.wonderlandChapter}»
-          </span>
+        <div style={{ marginTop: -22, position: 'relative', zIndex: 3 }}>
+          <PocketWatchDial
+            prediction={prediction}
+            settings={settings}
+            onCenterAction={() => !isPartnerMode && onOpenLog(todayISO, 'flow')}
+          />
         </div>
 
-        <PocketWatchDial
-          prediction={prediction}
-          settings={settings}
-          onCenterAction={() => onOpenLog(todayISO, 'flow')}
-        />
+        <p
+          className="font-editorial"
+          style={{
+            margin: '2px 8px 8px',
+            textAlign: 'center',
+            fontStyle: 'italic',
+            fontSize: '0.92rem',
+            color: 'var(--ivory-soft)',
+            opacity: 0.88,
+          }}
+        >
+          {mirrorQuote}
+        </p>
 
         {/* Adaptive Next Period Honest Summary Strip */}
         {prediction.nextPeriodWindow && (
@@ -349,22 +382,28 @@ export const TodayView: React.FC<TodayViewProps> = ({
 
       {/* IRREGULAR CYCLE SUPERPOWER: Ovulation & Biomarker Radar */}
       <section className="velvet-card cheshire-edge">
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <AbsolemButterflyIcon size={20} color="#5CC2C6" />
-            <div>
-              <h2
-                className="font-editorial"
-                style={{ margin: 0, fontSize: '1.15rem', fontWeight: 600, color: 'var(--ivory)' }}
-              >
-                Radar de Ovulación
-              </h2>
-              <div style={{ fontSize: '0.73rem', color: 'var(--ash)' }}>
-                Clave para ciclos irregulares · señales reales de hoy
-              </div>
-            </div>
+        <StorybookBanner
+          art={
+            prediction.fertilityToday === 'peak' ||
+            prediction.ovulationStatus.source === 'confirmed_bbt'
+              ? 'phase-ovulation'
+              : 'phase-fertile'
+          }
+          height={98}
+          eyebrow="Señales de Ovulación"
+          caption={
+            prediction.fertilityToday === 'peak'
+              ? 'Vuelo de Absolem · Pico Fértil'
+              : 'Niebla de Cheshire · Radar Vivo'
+          }
+          rightSlot={<span className={`phase-pill ${fert.pillClass}`}>{fert.label}</span>}
+        />
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+          <AbsolemButterflyIcon size={19} color="#5CC2C6" />
+          <div style={{ fontSize: '0.75rem', color: 'var(--ash)' }}>
+            Clave para ciclos irregulares · señales reales de hoy
           </div>
-          <span className={`phase-pill ${fert.pillClass}`}>{fert.label}</span>
         </div>
 
         <p style={{ margin: '0 0 11px', fontSize: '0.8rem', color: 'var(--ivory-soft)', lineHeight: 1.45 }}>
@@ -776,13 +815,19 @@ export const TodayView: React.FC<TodayViewProps> = ({
 
       {/* Hormonal Insight + Partner Care Guide ("Hora del Té") */}
       <section className="velvet-card">
+        <StorybookBanner
+          art="phase-luteal"
+          height={96}
+          eyebrow="La Hora del Té"
+          caption="Qué ocurre en su cuerpo y cómo cuidarla"
+        />
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
           <Sparkles size={16} color="#D9B26F" />
           <h3
             className="font-editorial"
             style={{ margin: 0, fontSize: '1.12rem', fontWeight: 600, color: 'var(--ivory)' }}
           >
-            Qué ocurre en su cuerpo hoy
+            Lectura hormonal de hoy
           </h3>
         </div>
         <p style={{ margin: '0 0 8px', fontSize: '0.82rem', color: 'var(--ivory-soft)' }}>
