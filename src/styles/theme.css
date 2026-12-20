@@ -171,8 +171,9 @@ body {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse at 50% 18%, transparent 35%, rgba(7, 7, 10, 0.58) 100%),
-    linear-gradient(180deg, rgba(7, 7, 10, 0.12) 0%, rgba(14, 13, 21, 0.36) 52%, rgba(16, 15, 24, 0.98) 100%);
+    radial-gradient(ellipse at 50% 18%, transparent 30%, rgba(7, 7, 10, 0.65) 100%),
+    linear-gradient(90deg, rgba(7, 7, 10, 0.68) 0%, rgba(7, 7, 10, 0.22) 55%, rgba(7, 7, 10, 0.35) 100%),
+    linear-gradient(180deg, rgba(7, 7, 10, 0.14) 0%, rgba(12, 11, 19, 0.48) 48%, rgba(15, 14, 22, 0.99) 100%);
   pointer-events: none;
 }
 
@@ -180,12 +181,13 @@ body {
   position: absolute;
   left: 14px;
   right: 14px;
-  bottom: 10px;
+  bottom: 9px;
   z-index: 2;
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
   gap: 8px;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.96), 0 0 14px rgba(0, 0, 0, 0.85);
 }
 
 .suit-watermark {
