@@ -5,8 +5,10 @@ import {
   Calendar,
   ChevronRight,
   Droplets,
+  Heart,
   HeartHandshake,
   Plus,
+  RefreshCw,
   Share2,
   Sparkles,
   Thermometer,
@@ -46,7 +48,21 @@ export const TodayView: React.FC<TodayViewProps> = ({
   onQuickSharePartner,
   showIosInstallHint,
 }) => {
-  const { prediction, logs, settings, todayISO, togglePeriodDayQuick, upsertLog, updateSettings } = store;
+  const {
+    prediction,
+    logs,
+    settings,
+    todayISO,
+    cloud,
+    isPartnerMode,
+    togglePeriodDayQuick,
+    upsertLog,
+    updateSettings,
+    triggerSos,
+    clearSos,
+    acknowledgeSos,
+    refreshFromCloud,
+  } = store;
   const todayLog = logs[todayISO];
   const isBleedingToday = isPeriodFlow(todayLog?.flow);
   const phaseInfo = PHASE_INFO[prediction.currentPhase];
@@ -54,6 +70,26 @@ export const TodayView: React.FC<TodayViewProps> = ({
 
   const [partnerExpanded, setPartnerExpanded] = useState(true);
   const [precisionExpanded, setPrecisionExpanded] = useState(false);
+  const [sosBusy, setSosBusy] = useState(false);
+
+  const SOS_PRESETS = [
+    { kind: 'cramps', label: 'Cólicos · necesito bolsa de calor / té' },
+    { kind: 'cravings', label: 'Antojo dulce o algo rico hoy' },
+    { kind: 'hugs', label: 'Solo abrazos, mantas y peli tranquila' },
+    { kind: 'space', label: 'Batería baja · necesito calma y paciencia' },
+  ];
+
+  const handleSendSos = async (kind: string, label: string) => {
+    setSosBusy(true);
+    await triggerSos(kind, label);
+    setSosBusy(false);
+  };
+
+  const handleSendAck = async (msg: string) => {
+    setSosBusy(true);
+    await acknowledgeSos(msg);
+    setSosBusy(false);
+  };
 
   const mucusMeta = MUCUS_OPTIONS.find((m) => m.value === (todayLog?.cervicalMucus || 'none'));
   const lhMeta = LH_TEST_OPTIONS.find((l) => l.value === (todayLog?.ovulationTest || 'none'));
@@ -146,6 +182,73 @@ export const TodayView: React.FC<TodayViewProps> = ({
         </div>
       )}
 
+      {/* LIVE PARTNER MODE BANNER & SOS SIGNAL */}
+      {isPartnerMode && (
+        <section className="velvet-card cheshire-edge" style={{ padding: '12px 14px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+            <div>
+              <div style={{ fontSize: '0.82rem', fontWeight: 600, color: '#9DE6E8' }}>
+                ✦ Vista de Pareja en Tiempo Real
+              </div>
+              <div style={{ fontSize: '0.72rem', color: 'var(--ash)' }}>
+                Sincronizado en vivo con el reloj de {settings.displayName || 'tu pareja'} (solo lectura)
+              </div>
+            </div>
+            <button
+              className="icon-btn"
+              onClick={() => void refreshFromCloud()}
+              title="Actualizar ahora"
+              aria-label="Actualizar datos ahora"
+            >
+              <RefreshCw size={15} />
+            </button>
+          </div>
+
+          {cloud.partnerSos && (
+            <div
+              style={{
+                marginTop: 10,
+                padding: 11,
+                borderRadius: 13,
+                background: 'rgba(184, 29, 56, 0.22)',
+                border: '1px solid rgba(227, 59, 87, 0.55)',
+              }}
+            >
+              <div style={{ fontSize: '0.73rem', fontWeight: 700, color: '#FF9EB0', letterSpacing: '0.04em' }}>
+                ♥ SEÑAL EN VIVO DE ELLA:
+              </div>
+              <div className="font-editorial" style={{ fontSize: '1.16rem', fontWeight: 600, marginTop: 3 }}>
+                «{cloud.partnerSos.label}»
+              </div>
+
+              {cloud.partnerAck ? (
+                <div style={{ marginTop: 8, fontSize: '0.75rem', color: '#9DE6E8' }}>
+                  ✓ Tu respuesta enviada: “{cloud.partnerAck.message}”
+                </div>
+              ) : (
+                <div className="chip-grid" style={{ marginTop: 9 }}>
+                  {[
+                    '¡Recibido, amor! Ya voy por ti ♡',
+                    'Llevo té / bolsa de calor ♡',
+                    'Te llevo algo dulce ♡',
+                  ].map((reply) => (
+                    <button
+                      key={reply}
+                      className="btn-crimson"
+                      style={{ padding: '7px 10px', fontSize: '0.74rem' }}
+                      disabled={sosBusy}
+                      onClick={() => void handleSendAck(reply)}
+                    >
+                      <Heart size={12} /> {reply}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+        </section>
+      )}
+
       {/* HERO CARD: White Rabbit's Pocket Watch Cycle Dial */}
       <section className="velvet-card brass-edge gothic-frame" style={{ padding: '16px 14px 18px' }}>
         <div className="harlequin-strip" style={{ marginBottom: 10 }} />
@@ -226,20 +329,22 @@ export const TodayView: React.FC<TodayViewProps> = ({
           </div>
         )}
 
-        {/* Primary Action Row */}
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginTop: 14 }}>
-          <button
-            className={isBleedingToday ? 'btn-brass' : 'btn-crimson'}
-            onClick={() => togglePeriodDayQuick(todayISO)}
-          >
-            <PaintedRoseGlyph size={17} />
-            <span>{isBleedingToday ? 'Quitar periodo hoy' : 'Me bajó hoy'}</span>
-          </button>
-          <button className="btn-brass" onClick={() => onOpenLog(todayISO, 'biomarkers')}>
-            <Plus size={16} />
-            <span>Registrar hoy</span>
-          </button>
-        </div>
+        {/* Primary Action Row (Owner only) */}
+        {!isPartnerMode && (
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginTop: 14 }}>
+            <button
+              className={isBleedingToday ? 'btn-brass' : 'btn-crimson'}
+              onClick={() => togglePeriodDayQuick(todayISO)}
+            >
+              <PaintedRoseGlyph size={17} />
+              <span>{isBleedingToday ? 'Quitar periodo hoy' : 'Me bajó hoy'}</span>
+            </button>
+            <button className="btn-brass" onClick={() => onOpenLog(todayISO, 'biomarkers')}>
+              <Plus size={16} />
+              <span>Registrar hoy</span>
+            </button>
+          </div>
+        )}
       </section>
 
       {/* IRREGULAR CYCLE SUPERPOWER: Ovulation & Biomarker Radar */}
@@ -315,8 +420,8 @@ export const TodayView: React.FC<TodayViewProps> = ({
           </div>
         )}
 
-        {/* 15-Second One-Tap Daily Check-in (Sensation + Quick Mucus) */}
-        {settings.contraceptionMode !== 'hormonal' && (
+        {/* 15-Second One-Tap Daily Check-in (Owner only, non-hormonal) */}
+        {!isPartnerMode && settings.contraceptionMode !== 'hormonal' && (
           <div
             style={{
               marginBottom: 12,
@@ -380,97 +485,106 @@ export const TodayView: React.FC<TodayViewProps> = ({
         )}
 
         {/* 3 Tap Biomarker Tiles */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
-          <button
-            onClick={() => onOpenLog(todayISO, 'biomarkers')}
-            style={{
-              textAlign: 'left',
-              padding: '10px 9px',
-              borderRadius: 14,
-              border: `1px solid ${
-                mucusMeta?.fertile ? 'rgba(92,194,198,0.55)' : 'var(--border-subtle)'
-              }`,
-              background: mucusMeta?.fertile
-                ? 'rgba(92,194,198,0.14)'
-                : 'rgba(7,7,10,0.48)',
-              color: 'var(--ivory)',
-              cursor: 'pointer',
-            }}
-          >
-            <Droplets
-              size={16}
-              color={mucusMeta?.fertile ? '#5CC2C6' : '#9E96A8'}
-              style={{ marginBottom: 5 }}
-            />
-            <div style={{ fontSize: '0.68rem', color: 'var(--ash)' }}>Moco cervical</div>
-            <div style={{ fontSize: '0.8rem', fontWeight: 600, marginTop: 2 }}>
-              {todayLog?.cervicalMucus && todayLog.cervicalMucus !== 'none'
-                ? mucusMeta?.label
-                : 'Añadir'}
-            </div>
-          </button>
-
-          <button
-            onClick={() => onOpenLog(todayISO, 'biomarkers')}
-            style={{
-              textAlign: 'left',
-              padding: '10px 9px',
-              borderRadius: 14,
-              border: `1px solid ${
-                todayLog?.ovulationTest === 'peak' || todayLog?.ovulationTest === 'positive'
-                  ? 'rgba(217,178,111,0.65)'
-                  : 'var(--border-subtle)'
-              }`,
-              background:
-                todayLog?.ovulationTest === 'peak' || todayLog?.ovulationTest === 'positive'
-                  ? 'rgba(217,178,111,0.16)'
+        {(!isPartnerMode || cloud.partnerPrivacy.shareFertility) && (
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
+            <button
+              onClick={() => !isPartnerMode && onOpenLog(todayISO, 'biomarkers')}
+              disabled={isPartnerMode}
+              style={{
+                textAlign: 'left',
+                padding: '10px 9px',
+                borderRadius: 14,
+                border: `1px solid ${
+                  mucusMeta?.fertile ? 'rgba(92,194,198,0.55)' : 'var(--border-subtle)'
+                }`,
+                background: mucusMeta?.fertile
+                  ? 'rgba(92,194,198,0.14)'
                   : 'rgba(7,7,10,0.48)',
-              color: 'var(--ivory)',
-              cursor: 'pointer',
-            }}
-          >
-            <TestTube2
-              size={16}
-              color={
-                todayLog?.ovulationTest === 'peak' || todayLog?.ovulationTest === 'positive'
-                  ? '#D9B26F'
-                  : '#9E96A8'
-              }
-              style={{ marginBottom: 5 }}
-            />
-            <div style={{ fontSize: '0.68rem', color: 'var(--ash)' }}>Test LH (OPK)</div>
-            <div style={{ fontSize: '0.8rem', fontWeight: 600, marginTop: 2 }}>
-              {todayLog?.ovulationTest && todayLog.ovulationTest !== 'none'
-                ? lhMeta?.label
-                : 'Añadir'}
-            </div>
-          </button>
+                color: 'var(--ivory)',
+                cursor: isPartnerMode ? 'default' : 'pointer',
+              }}
+            >
+              <Droplets
+                size={16}
+                color={mucusMeta?.fertile ? '#5CC2C6' : '#9E96A8'}
+                style={{ marginBottom: 5 }}
+              />
+              <div style={{ fontSize: '0.68rem', color: 'var(--ash)' }}>Moco cervical</div>
+              <div style={{ fontSize: '0.8rem', fontWeight: 600, marginTop: 2 }}>
+                {todayLog?.cervicalMucus && todayLog.cervicalMucus !== 'none'
+                  ? mucusMeta?.label
+                  : isPartnerMode
+                  ? '—'
+                  : 'Añadir'}
+              </div>
+            </button>
 
-          <button
-            onClick={() => onOpenLog(todayISO, 'biomarkers')}
-            style={{
-              textAlign: 'left',
-              padding: '10px 9px',
-              borderRadius: 14,
-              border: `1px solid ${
-                todayLog?.bbt ? 'rgba(217,178,111,0.42)' : 'var(--border-subtle)'
-              }`,
-              background: todayLog?.bbt ? 'rgba(217,178,111,0.1)' : 'rgba(7,7,10,0.48)',
-              color: 'var(--ivory)',
-              cursor: 'pointer',
-            }}
-          >
-            <Thermometer
-              size={16}
-              color={todayLog?.bbt ? '#D9B26F' : '#9E96A8'}
-              style={{ marginBottom: 5 }}
-            />
-            <div style={{ fontSize: '0.68rem', color: 'var(--ash)' }}>Temp. Basal</div>
-            <div style={{ fontSize: '0.8rem', fontWeight: 600, marginTop: 2 }}>
-              {todayLog?.bbt ? `${todayLog.bbt.toFixed(2)} °C` : 'Añadir'}
-            </div>
-          </button>
-        </div>
+            <button
+              onClick={() => !isPartnerMode && onOpenLog(todayISO, 'biomarkers')}
+              disabled={isPartnerMode}
+              style={{
+                textAlign: 'left',
+                padding: '10px 9px',
+                borderRadius: 14,
+                border: `1px solid ${
+                  todayLog?.ovulationTest === 'peak' || todayLog?.ovulationTest === 'positive'
+                    ? 'rgba(217,178,111,0.65)'
+                    : 'var(--border-subtle)'
+                }`,
+                background:
+                  todayLog?.ovulationTest === 'peak' || todayLog?.ovulationTest === 'positive'
+                    ? 'rgba(217,178,111,0.16)'
+                    : 'rgba(7,7,10,0.48)',
+                color: 'var(--ivory)',
+                cursor: isPartnerMode ? 'default' : 'pointer',
+              }}
+            >
+              <TestTube2
+                size={16}
+                color={
+                  todayLog?.ovulationTest === 'peak' || todayLog?.ovulationTest === 'positive'
+                    ? '#D9B26F'
+                    : '#9E96A8'
+                }
+                style={{ marginBottom: 5 }}
+              />
+              <div style={{ fontSize: '0.68rem', color: 'var(--ash)' }}>Test LH (OPK)</div>
+              <div style={{ fontSize: '0.8rem', fontWeight: 600, marginTop: 2 }}>
+                {todayLog?.ovulationTest && todayLog.ovulationTest !== 'none'
+                  ? lhMeta?.label
+                  : isPartnerMode
+                  ? '—'
+                  : 'Añadir'}
+              </div>
+            </button>
+
+            <button
+              onClick={() => !isPartnerMode && onOpenLog(todayISO, 'biomarkers')}
+              disabled={isPartnerMode}
+              style={{
+                textAlign: 'left',
+                padding: '10px 9px',
+                borderRadius: 14,
+                border: `1px solid ${
+                  todayLog?.bbt ? 'rgba(217,178,111,0.42)' : 'var(--border-subtle)'
+                }`,
+                background: todayLog?.bbt ? 'rgba(217,178,111,0.1)' : 'rgba(7,7,10,0.48)',
+                color: 'var(--ivory)',
+                cursor: isPartnerMode ? 'default' : 'pointer',
+              }}
+            >
+              <Thermometer
+                size={16}
+                color={todayLog?.bbt ? '#D9B26F' : '#9E96A8'}
+                style={{ marginBottom: 5 }}
+              />
+              <div style={{ fontSize: '0.68rem', color: 'var(--ash)' }}>Temp. Basal</div>
+              <div style={{ fontSize: '0.8rem', fontWeight: 600, marginTop: 2 }}>
+                {todayLog?.bbt ? `${todayLog.bbt.toFixed(2)} °C` : isPartnerMode ? '—' : 'Añadir'}
+              </div>
+            </button>
+          </div>
+        )}
 
         <div
           style={{
@@ -625,13 +739,15 @@ export const TodayView: React.FC<TodayViewProps> = ({
               <span style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--brass-gold)' }}>
                 Registrado hoy
               </span>
-              <button
-                className="btn-ghost"
-                style={{ padding: '4px 9px', fontSize: '0.74rem' }}
-                onClick={() => onOpenLog(todayISO)}
-              >
-                Editar
-              </button>
+              {!isPartnerMode && (
+                <button
+                  className="btn-ghost"
+                  style={{ padding: '4px 9px', fontSize: '0.74rem' }}
+                  onClick={() => onOpenLog(todayISO)}
+                >
+                  Editar
+                </button>
+              )}
             </div>
             <div className="chip-grid">
               {[...(todayLog.symptoms || []), ...(todayLog.moods || [])].map((id) => (
@@ -721,14 +837,77 @@ export const TodayView: React.FC<TodayViewProps> = ({
                       {tip}
                     </div>
                   ))}
-                  <button
-                    className="btn-ghost"
-                    style={{ marginTop: 4, width: '100%', fontSize: '0.8rem' }}
-                    onClick={onQuickSharePartner}
-                  >
-                    <Share2 size={15} />
-                    <span>Compartir resumen de hoy con mi pareja</span>
-                  </button>
+                  {/* Owner Live SOS Signal to Partner (when Cloud Sync is active) */}
+                  {cloud.role === 'owner' && (
+                    <div
+                      style={{
+                        marginTop: 6,
+                        padding: '10px 11px',
+                        borderRadius: 13,
+                        background: 'rgba(184,29,56,0.12)',
+                        border: '1px solid rgba(227,59,87,0.32)',
+                      }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 7 }}>
+                        <span style={{ fontSize: '0.75rem', fontWeight: 600, color: '#FF9EB0' }}>
+                          ♥ Enviar señal en vivo a tu pareja
+                        </span>
+                        {cloud.partnerSos && (
+                          <button
+                            className="btn-ghost"
+                            style={{ padding: '2px 7px', fontSize: '0.68rem' }}
+                            onClick={() => void clearSos()}
+                          >
+                            Quitar señal
+                          </button>
+                        )}
+                      </div>
+
+                      <div className="chip-grid">
+                        {SOS_PRESETS.map((s) => {
+                          const active = cloud.partnerSos?.kind === s.kind;
+                          return (
+                            <button
+                              key={s.kind}
+                              className={`goth-chip ${active ? 'active-crimson' : ''}`}
+                              style={{ fontSize: '0.73rem', padding: '6px 9px' }}
+                              disabled={sosBusy}
+                              onClick={() => void handleSendSos(s.kind, s.label)}
+                            >
+                              {s.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      {cloud.partnerAck && (
+                        <div
+                          style={{
+                            marginTop: 8,
+                            padding: '7px 9px',
+                            borderRadius: 10,
+                            background: 'rgba(92,194,198,0.15)',
+                            border: '1px solid rgba(92,194,198,0.38)',
+                            fontSize: '0.75rem',
+                            color: '#9DE6E8',
+                          }}
+                        >
+                          ✦ Respuesta de tu pareja: “{cloud.partnerAck.message}”
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {!isPartnerMode && (
+                    <button
+                      className="btn-ghost"
+                      style={{ marginTop: 4, width: '100%', fontSize: '0.8rem' }}
+                      onClick={onQuickSharePartner}
+                    >
+                      <Share2 size={15} />
+                      <span>Compartir resumen de hoy con mi pareja</span>
+                    </button>
+                  )}
                 </div>
               )}
             </div>

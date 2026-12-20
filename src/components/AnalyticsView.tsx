@@ -378,7 +378,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ store, onOpenDocto
                         {c.lutealLength ? ` · Lútea ${c.lutealLength}d` : ''}
                       </div>
                     </div>
-                    {!isOngoing && (
+                    {!isOngoing && !store.isPartnerMode && (
                       <button
                         className="btn-ghost"
                         style={{ padding: '5px 9px', fontSize: '0.7rem' }}

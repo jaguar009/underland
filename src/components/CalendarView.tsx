@@ -27,7 +27,7 @@ interface CalendarViewProps {
 }
 
 export const CalendarView: React.FC<CalendarViewProps> = ({ store, onOpenLog }) => {
-  const { logs, cycles, prediction, todayISO, settings, togglePeriodDayQuick } = store;
+  const { logs, cycles, prediction, todayISO, settings, isPartnerMode, togglePeriodDayQuick } = store;
   const todayDate = parseISODate(todayISO);
 
   const [viewYear, setViewYear] = useState(todayDate.getFullYear());
@@ -100,43 +100,45 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ store, onOpenLog }) 
         </button>
       </div>
 
-      {/* Quick Batch Period Painting Toggle (Flo / Clue inspired!) */}
-      <div
-        className={`velvet-card ${batchPeriodMode ? 'crimson-edge' : ''}`}
-        style={{
-          padding: '11px 14px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: 10,
-        }}
-      >
-        <div style={{ flex: 1 }}>
-          <div style={{ fontSize: '0.82rem', fontWeight: 600, color: batchPeriodMode ? '#FF9EB0' : 'var(--ivory)' }}>
-            {batchPeriodMode ? 'Modo Pintar Rosas activo' : 'Editar días de periodo en lote'}
-          </div>
-          <div style={{ fontSize: '0.72rem', color: 'var(--ash)' }}>
-            {batchPeriodMode
-              ? 'Toca cualquier fecha pasada o de hoy para marcar o quitar sangrado.'
-              : 'Registra varios días de periodos anteriores con toques rápidos.'}
-          </div>
-        </div>
-        <button
-          className={batchPeriodMode ? 'btn-crimson' : 'btn-brass'}
-          style={{ padding: '8px 12px', fontSize: '0.78rem' }}
-          onClick={() => setBatchPeriodMode((v) => !v)}
+      {/* Quick Batch Period Painting Toggle (Owner only) */}
+      {!isPartnerMode && (
+        <div
+          className={`velvet-card ${batchPeriodMode ? 'crimson-edge' : ''}`}
+          style={{
+            padding: '11px 14px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 10,
+          }}
         >
-          {batchPeriodMode ? (
-            <>
-              <Check size={14} /> Listo
-            </>
-          ) : (
-            <>
-              <Paintbrush size={14} /> Marcar
-            </>
-          )}
-        </button>
-      </div>
+          <div style={{ flex: 1 }}>
+            <div style={{ fontSize: '0.82rem', fontWeight: 600, color: batchPeriodMode ? '#FF9EB0' : 'var(--ivory)' }}>
+              {batchPeriodMode ? 'Modo Pintar Rosas activo' : 'Editar días de periodo en lote'}
+            </div>
+            <div style={{ fontSize: '0.72rem', color: 'var(--ash)' }}>
+              {batchPeriodMode
+                ? 'Toca cualquier fecha pasada o de hoy para marcar o quitar sangrado.'
+                : 'Registra varios días de periodos anteriores con toques rápidos.'}
+            </div>
+          </div>
+          <button
+            className={batchPeriodMode ? 'btn-crimson' : 'btn-brass'}
+            style={{ padding: '8px 12px', fontSize: '0.78rem' }}
+            onClick={() => setBatchPeriodMode((v) => !v)}
+          >
+            {batchPeriodMode ? (
+              <>
+                <Check size={14} /> Listo
+              </>
+            ) : (
+              <>
+                <Paintbrush size={14} /> Marcar
+              </>
+            )}
+          </button>
+        </div>
+      )}
 
       {/* Month Card */}
       <section className="velvet-card brass-edge" style={{ padding: '14px 12px 16px' }}>
@@ -424,24 +426,26 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ store, onOpenLog }) 
           </p>
         )}
 
-        <div style={{ display: 'flex', gap: 8, marginTop: 14 }}>
-          <button
-            className="btn-brass"
-            style={{ flex: 1 }}
-            onClick={() => onOpenLog(selectedDate)}
-          >
-            <Edit3 size={15} />
-            <span>{selectedSummary.log ? 'Editar este día' : 'Registrar este día'}</span>
-          </button>
-          {selectedDate <= todayISO && (
+        {!isPartnerMode && (
+          <div style={{ display: 'flex', gap: 8, marginTop: 14 }}>
             <button
-              className={selectedSummary.isPeriodConfirmed ? 'btn-ghost' : 'btn-crimson'}
-              onClick={() => togglePeriodDayQuick(selectedDate)}
+              className="btn-brass"
+              style={{ flex: 1 }}
+              onClick={() => onOpenLog(selectedDate)}
             >
-              {selectedSummary.isPeriodConfirmed ? 'Quitar periodo' : 'Marcar periodo'}
+              <Edit3 size={15} />
+              <span>{selectedSummary.log ? 'Editar este día' : 'Registrar este día'}</span>
             </button>
-          )}
-        </div>
+            {selectedDate <= todayISO && (
+              <button
+                className={selectedSummary.isPeriodConfirmed ? 'btn-ghost' : 'btn-crimson'}
+                onClick={() => togglePeriodDayQuick(selectedDate)}
+              >
+                {selectedSummary.isPeriodConfirmed ? 'Quitar periodo' : 'Marcar periodo'}
+              </button>
+            )}
+          </div>
+        )}
       </section>
     </div>
   );

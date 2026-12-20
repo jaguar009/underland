@@ -96,6 +96,28 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
     settings.personalPmsSigns || ['tender_breasts', 'bloating']
   );
 
+  // Quick Cloud Connect mode (for Partner entering LUNA-... or Owner restoring OWN-...)
+  const [showCodeConnect, setShowCodeConnect] = useState(false);
+  const [codeDraft, setCodeDraft] = useState('');
+  const [codeBusy, setCodeBusy] = useState(false);
+  const [codeError, setCodeError] = useState<string | null>(null);
+
+  const handleConnectExistingCode = async () => {
+    setCodeError(null);
+    setCodeBusy(true);
+    const res = await store.connectWithCode(codeDraft);
+    setCodeBusy(false);
+    if (!res.ok) {
+      setCodeError(res.error || 'Código no válido');
+      return;
+    }
+    onFinish(
+      res.role === 'partner'
+        ? 'Conectado en tiempo real · Vista de Pareja activa'
+        : 'Tu diario y respaldo en la nube fueron restaurados'
+    );
+  };
+
   const selectProfilePreset = (preset: (typeof PROFILE_PRESETS)[number]) => {
     setProfile(preset.id);
     setMinDays(preset.min);
@@ -617,6 +639,46 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
             </button>
           )}
         </div>
+
+        {/* Partner or Existing Cloud Vault Entry on Step 1 */}
+        {step === 1 && !isRecalibration && (
+          <div style={{ marginTop: 14, paddingTop: 12, borderTop: '1px solid var(--border-subtle)' }}>
+            {!showCodeConnect ? (
+              <button
+                className="btn-ghost"
+                style={{ width: '100%', fontSize: '0.78rem', color: '#9DE6E8', borderColor: 'rgba(92,194,198,0.28)' }}
+                onClick={() => setShowCodeConnect(true)}
+              >
+                ¿Eres su pareja o ya tienes una llave de nube? Conectar con código →
+              </button>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
+                <div style={{ fontSize: '0.74rem', color: 'var(--ivory-soft)' }}>
+                  Pega el <strong>Código de Pareja</strong> (<code>LUNA-...</code>) o tu{' '}
+                  <strong>Llave de Recuperación</strong> (<code>OWN-...</code>):
+                </div>
+                <div style={{ display: 'flex', gap: 6 }}>
+                  <input
+                    type="text"
+                    className="goth-input"
+                    style={{ padding: '8px 10px', fontSize: '0.84rem', textTransform: 'uppercase' }}
+                    placeholder="LUNA-XXXX-XXXX-XXXX"
+                    value={codeDraft}
+                    onChange={(e) => setCodeDraft(e.target.value)}
+                  />
+                  <button
+                    className="btn-brass"
+                    disabled={codeBusy}
+                    onClick={handleConnectExistingCode}
+                  >
+                    {codeBusy ? '...' : 'Conectar'}
+                  </button>
+                </div>
+                {codeError && <div style={{ fontSize: '0.73rem', color: '#FF9EB0' }}>{codeError}</div>}
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

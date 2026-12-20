@@ -3,8 +3,10 @@ import {
   Activity,
   Calendar,
   Clock,
+  Cloud,
   Lock,
   Plus,
+  RefreshCw,
   Settings,
   Share2,
 } from 'lucide-react';
@@ -122,15 +124,35 @@ export function App() {
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <button
-            className="icon-btn"
-            onClick={handleQuickPartnerShare}
-            title="Compartir resumen con tu pareja"
-            aria-label="Compartir resumen con tu pareja"
-          >
-            <Share2 size={16} />
-          </button>
-          {store.settings.pinHash && (
+          {store.cloud.role !== 'local' && (
+            <button
+              className="icon-btn"
+              style={{
+                borderColor: store.isPartnerMode ? 'rgba(92,194,198,0.45)' : 'rgba(217,178,111,0.32)',
+                color: store.isPartnerMode ? '#9DE6E8' : 'var(--brass-gold)',
+                fontSize: '0.72rem',
+              }}
+              onClick={async () => {
+                const ok = await store.refreshFromCloud();
+                showToast(ok ? 'Sincronizado en vivo con Cloudflare' : 'Modo sin conexión');
+              }}
+              title="Estado de sincronización en la nube"
+            >
+              {store.syncStatus === 'syncing' ? <RefreshCw size={13} /> : <Cloud size={14} />}
+              <span>{store.isPartnerMode ? 'Pareja' : 'Nube'}</span>
+            </button>
+          )}
+          {!store.isPartnerMode && (
+            <button
+              className="icon-btn"
+              onClick={handleQuickPartnerShare}
+              title="Compartir resumen con tu pareja"
+              aria-label="Compartir resumen con tu pareja"
+            >
+              <Share2 size={16} />
+            </button>
+          )}
+          {!store.isPartnerMode && store.settings.pinHash && (
             <button
               className="icon-btn"
               onClick={store.lockApp}
@@ -190,7 +212,10 @@ export function App() {
 
       {/* Floating Frosted Obsidian iOS Bottom Tab Bar */}
       <nav className="bottom-nav-wrap no-print" aria-label="Navegación principal">
-        <div className="bottom-nav">
+        <div
+          className="bottom-nav"
+          style={store.isPartnerMode ? { gridTemplateColumns: 'repeat(4, 1fr)' } : undefined}
+        >
           <button
             className={`nav-item ${activeTab === 'today' ? 'active' : ''}`}
             onClick={() => switchTab('today')}
@@ -207,15 +232,17 @@ export function App() {
             <span>Calendario</span>
           </button>
 
-          <button
-            className={`nav-item nav-item-center ${activeTab === 'log' ? 'active' : ''}`}
-            onClick={() => openLogForDate(store.todayISO)}
-            aria-label="Registrar día de hoy"
-          >
-            <div className="nav-center-orb">
-              <Plus size={25} strokeWidth={2.4} />
-            </div>
-          </button>
+          {!store.isPartnerMode && (
+            <button
+              className={`nav-item nav-item-center ${activeTab === 'log' ? 'active' : ''}`}
+              onClick={() => openLogForDate(store.todayISO)}
+              aria-label="Registrar día de hoy"
+            >
+              <div className="nav-center-orb">
+                <Plus size={25} strokeWidth={2.4} />
+              </div>
+            </button>
+          )}
 
           <button
             className={`nav-item ${activeTab === 'analytics' ? 'active' : ''}`}
@@ -236,7 +263,7 @@ export function App() {
       </nav>
 
       {/* Modals */}
-      {(!store.settings.onboardingDone || showRecalibration) && (
+      {!store.isPartnerMode && (!store.settings.onboardingDone || showRecalibration) && (
         <OnboardingModal
           store={store}
           isRecalibration={store.settings.onboardingDone}

@@ -239,3 +239,40 @@ export interface PersistedAppState {
   logs: Record<ISODate, DailyLog>;
   settings: UserSettings;
 }
+
+export type CloudRole = 'local' | 'owner' | 'partner';
+
+export interface PartnerPrivacyConfig {
+  shareFertility: boolean;
+  shareSymptoms: boolean;
+  shareMoods: boolean;
+  shareNotes: boolean;
+  shareIntimacy: boolean;
+}
+
+export interface PartnerSosSignal {
+  kind: string;
+  label: string;
+  note?: string;
+  createdAt: string;
+}
+
+export interface PartnerAckSignal {
+  message: string;
+  createdAt: string;
+}
+
+export interface CloudSyncConfig {
+  role: CloudRole;
+  vaultId: string | null;
+  /** Active token used for API auth (ownerToken when role==='owner', partnerToken when role==='partner') */
+  token: string | null;
+  /** Stored only on Owner's phone so she can share or copy the Partner Code anytime */
+  partnerToken: string | null;
+  partnerPrivacy: PartnerPrivacyConfig;
+  partnerSos: PartnerSosSignal | null;
+  partnerAck: PartnerAckSignal | null;
+  revision: number;
+  lastSyncedAt: string | null;
+}
+

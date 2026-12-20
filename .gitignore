@@ -1,6 +1,7 @@
 node_modules
 dist
 dist-ssr
+dist-worker
 *.local
 *.tsbuildinfo
 .DS_Store

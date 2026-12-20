@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vespera-pwa-v1';
+const CACHE_NAME = 'underland-pwa-v2';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -17,13 +17,12 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
-        keys
-          .filter((key) => key !== CACHE_NAME)
-          .map((oldKey) => caches.delete(oldKey))
+    caches
+      .keys()
+      .then((keys) =>
+        Promise.all(keys.filter((key) => key !== CACHE_NAME).map((oldKey) => caches.delete(oldKey)))
       )
-    ).then(() => self.clients.claim())
+      .then(() => self.clients.claim())
   );
 });
 
@@ -31,10 +30,12 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
   const url = new URL(event.request.url);
-  // Skip chrome-extension or non-http requests
   if (!url.protocol.startsWith('http')) return;
 
-  // Network-first for HTML navigation so updates arrive smoothly, fallback to cache offline
+  // NEVER cache live cloud sync API requests
+  if (url.pathname.startsWith('/api/')) return;
+
+  // Network-first for navigation so updates arrive cleanly while keeping offline fallback
   if (event.request.mode === 'navigate') {
     event.respondWith(
       fetch(event.request)

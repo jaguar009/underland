@@ -1,10 +1,15 @@
 import React, { useRef, useState } from 'react';
 import {
+  Cloud,
+  CloudOff,
   Copy,
   Download,
+  Eye,
   EyeOff,
   HeartHandshake,
+  KeyRound,
   Lock,
+  RefreshCw,
   Share2,
   Smartphone,
   Sparkles,
@@ -14,6 +19,7 @@ import {
 } from 'lucide-react';
 import { CycleStore, hashPin } from '../store/useCycleStore';
 import { IrregularProfile } from '../types/cycle';
+import { getShareOrigin } from '../services/cloudSync';
 import { BurtonDivider } from './BurtonOrnaments';
 
 interface SettingsViewProps {
@@ -31,15 +37,81 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 }) => {
   const {
     settings,
+    cloud,
+    syncStatus,
+    isPartnerMode,
     updateSettings,
     exportBackupJSON,
     importBackupJSON,
     buildPartnerShareText,
     resetAllData,
     lockApp,
+    enableCloudSync,
+    connectWithCode,
+    refreshFromCloud,
+    updatePartnerPrivacy,
+    rotatePartnerCode,
+    disconnectCloud,
   } = store;
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  // Cloud sync UI state
+  const [cloudBusy, setCloudBusy] = useState(false);
+  const [connectCodeDraft, setConnectCodeDraft] = useState('');
+  const [showOwnerKey, setShowOwnerKey] = useState(false);
+
+  const partnerInviteUrl = cloud.partnerToken
+    ? `${getShareOrigin()}/?pair=${encodeURIComponent(cloud.partnerToken)}`
+    : '';
+
+  const handleEnableCloud = async () => {
+    setCloudBusy(true);
+    const res = await enableCloudSync();
+    setCloudBusy(false);
+    if (res.ok) {
+      onToast('Nube Cloudflare activada · código de pareja listo');
+    } else {
+      onToast(res.error || 'No se pudo activar la nube');
+    }
+  };
+
+  const handleConnectCode = async () => {
+    if (!connectCodeDraft.trim()) return;
+    setCloudBusy(true);
+    const res = await connectWithCode(connectCodeDraft);
+    setCloudBusy(false);
+    if (res.ok) {
+      setConnectCodeDraft('');
+      onToast(
+        res.role === 'partner'
+          ? 'Conectado en tiempo real · Vista de Pareja activa'
+          : 'Respaldo de propietaria restaurado desde la nube'
+      );
+    } else {
+      onToast(res.error || 'Código inválido');
+    }
+  };
+
+  const handleSharePartnerLink = async () => {
+    if (!partnerInviteUrl) return;
+    const text = `🕯️ Te comparto mi acceso en tiempo real a Underland (El Reloj Lunar).\n\nAbre este enlace en tu teléfono (o usa el código ${cloud.partnerToken}):\n${partnerInviteUrl}`;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: 'Enlace de Pareja · Underland', text, url: partnerInviteUrl });
+        onToast('Enlace de pareja compartido');
+        return;
+      } catch {
+        // Fallback to copy
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(partnerInviteUrl);
+      onToast('Enlace directo de pareja copiado · pégalo en WhatsApp');
+    } catch {
+      onToast('Copia el código manualmente');
+    }
+  };
 
   // Partner share options
   const [shareSymptoms, setShareSymptoms] = useState(true);
@@ -136,15 +208,254 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           className="font-editorial"
           style={{ margin: 0, fontSize: '1.55rem', fontWeight: 600, color: 'var(--ivory)' }}
         >
-          Pareja, Privacidad y Ajustes
+          {isPartnerMode ? 'Ajustes · Vista de Pareja' : 'Pareja, Nube y Privacidad'}
         </h1>
         <div style={{ fontSize: '0.75rem', color: 'var(--ash)' }}>
-          100% privado en tu iPhone · ningún dato sale sin que tú lo compartas
+          {cloud.role === 'local'
+            ? 'Modo local · activa la nube de Cloudflare para sincronizar en tiempo real con tu pareja'
+            : cloud.role === 'owner'
+            ? 'Sincronizado en Cloudflare D1 · tú controlas exactamente qué ve tu pareja'
+            : 'Conectado en tiempo real al reloj de tu pareja (solo lectura)'}
         </div>
       </div>
 
-      {/* SECTION 1: Partner Share Generator */}
-      <section className="velvet-card crimson-edge">
+      {/* SECTION 0: REAL-TIME CLOUDFLARE D1 SYNC & PARTNER PAIRING */}
+      <section className="velvet-card cheshire-edge">
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 10 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <Cloud size={18} color="#5CC2C6" />
+            <div>
+              <h2 className="font-editorial" style={{ margin: 0, fontSize: '1.22rem', fontWeight: 600 }}>
+                Sincronización en Tiempo Real (Nube)
+              </h2>
+              <div style={{ fontSize: '0.72rem', color: 'var(--ash)' }}>
+                {cloud.role === 'local'
+                  ? 'Respaldo automático en Cloudflare D1 + enlace en vivo para tu pareja'
+                  : syncStatus === 'syncing'
+                  ? 'Sincronizando con Cloudflare…'
+                  : syncStatus === 'offline'
+                  ? 'Sin conexión · se sincronizará al volver internet'
+                  : 'En vivo · sincronización automática cada 15 s'}
+              </div>
+            </div>
+          </div>
+          {cloud.role !== 'local' && (
+            <button
+              className="icon-btn"
+              onClick={async () => {
+                const ok = await refreshFromCloud();
+                onToast(ok ? 'Actualizado desde la nube' : 'No se pudo sincronizar ahora');
+              }}
+              aria-label="Sincronizar ahora"
+            >
+              <RefreshCw size={15} />
+            </button>
+          )}
+        </div>
+
+        {/* STATE A: Not connected yet */}
+        {cloud.role === 'local' && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <button
+              className="btn-crimson"
+              style={{ width: '100%' }}
+              disabled={cloudBusy}
+              onClick={handleEnableCloud}
+            >
+              <Cloud size={16} />
+              <span>{cloudBusy ? 'Creando bóveda segura…' : 'Activar Nube y Crear Código de Pareja'}</span>
+            </button>
+
+            <div
+              style={{
+                padding: 11,
+                borderRadius: 13,
+                background: 'rgba(7,7,10,0.52)',
+                border: '1px solid var(--border-subtle)',
+              }}
+            >
+              <div style={{ fontSize: '0.74rem', color: 'var(--ivory-soft)', marginBottom: 6 }}>
+                ¿Eres su pareja o quieres restaurar en otro teléfono? Pega tu código aquí:
+              </div>
+              <div style={{ display: 'flex', gap: 6 }}>
+                <input
+                  type="text"
+                  className="goth-input"
+                  style={{ padding: '8px 10px', fontSize: '0.82rem', textTransform: 'uppercase' }}
+                  placeholder="LUNA-XXXX-XXXX-XXXX o OWN-..."
+                  value={connectCodeDraft}
+                  onChange={(e) => setConnectCodeDraft(e.target.value)}
+                />
+                <button className="btn-brass" disabled={cloudBusy} onClick={handleConnectCode}>
+                  Conectar
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* STATE B: Connected as Owner (Su iPhone) */}
+        {cloud.role === 'owner' && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 11 }}>
+            <div
+              style={{
+                padding: 11,
+                borderRadius: 13,
+                background: 'rgba(7,7,10,0.56)',
+                border: '1px solid rgba(92,194,198,0.34)',
+              }}
+            >
+              <div style={{ fontSize: '0.72rem', color: '#9DE6E8', marginBottom: 4 }}>
+                Código de Pareja (solo lectura en su teléfono):
+              </div>
+              <div
+                style={{
+                  fontFamily: 'monospace',
+                  fontSize: '1.02rem',
+                  fontWeight: 700,
+                  letterSpacing: '0.06em',
+                  color: 'var(--brass-gold)',
+                  marginBottom: 8,
+                }}
+              >
+                {cloud.partnerToken || 'Pulsa Regenerar para crear código'}
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 7 }}>
+                <button className="btn-crimson" style={{ padding: '8px 10px', fontSize: '0.77rem' }} onClick={handleSharePartnerLink}>
+                  <Share2 size={14} /> Enviar enlace a pareja
+                </button>
+                <button
+                  className="btn-ghost"
+                  style={{ padding: '8px 10px', fontSize: '0.77rem' }}
+                  onClick={async () => {
+                    if (cloud.partnerToken) {
+                      await navigator.clipboard.writeText(cloud.partnerToken);
+                      onToast('Código de pareja copiado');
+                    }
+                  }}
+                >
+                  <Copy size={14} /> Copiar código
+                </button>
+              </div>
+            </div>
+
+            {/* Granular Server-Side Partner Privacy Toggles */}
+            <div>
+              <div style={{ fontSize: '0.76rem', fontWeight: 600, color: 'var(--ivory)', marginBottom: 6 }}>
+                Qué puede ver tu pareja en tiempo real (filtrado en el servidor):
+              </div>
+              <div className="chip-grid">
+                {(
+                  [
+                    { key: 'shareFertility', label: 'Fertilidad y ovulación' },
+                    { key: 'shareSymptoms', label: 'Síntomas físicos' },
+                    { key: 'shareMoods', label: 'Ánimo y estrés' },
+                    { key: 'shareNotes', label: 'Notas personales' },
+                    { key: 'shareIntimacy', label: 'Íntimo / test embarazo' },
+                  ] as const
+                ).map((item) => {
+                  const active = cloud.partnerPrivacy[item.key];
+                  return (
+                    <button
+                      key={item.key}
+                      className={`goth-chip ${active ? 'active-cheshire' : ''}`}
+                      style={{ fontSize: '0.74rem', padding: '6px 10px' }}
+                      onClick={() => void updatePartnerPrivacy({ [item.key]: !active })}
+                    >
+                      {active ? '✓ ' : '✕ '}
+                      {item.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Owner Secret Recovery Key (for new iPhone) */}
+            <div
+              style={{
+                padding: 10,
+                borderRadius: 12,
+                background: 'rgba(7,7,10,0.45)',
+                border: '1px solid var(--border-subtle)',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                <span style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: '0.74rem', color: 'var(--brass-gold)', fontWeight: 600 }}>
+                  <KeyRound size={14} /> Tu Llave Maestra de Recuperación
+                </span>
+                <button
+                  className="btn-ghost"
+                  style={{ padding: '4px 8px', fontSize: '0.7rem' }}
+                  onClick={() => setShowOwnerKey((v) => !v)}
+                >
+                  {showOwnerKey ? <EyeOff size={12} /> : <Eye size={12} />}
+                  {showOwnerKey ? 'Ocultar' : 'Ver'}
+                </button>
+              </div>
+              {showOwnerKey && (
+                <div style={{ marginTop: 6 }}>
+                  <div style={{ fontFamily: 'monospace', fontSize: '0.88rem', color: 'var(--ivory)', marginBottom: 4 }}>
+                    {cloud.token}
+                  </div>
+                  <div style={{ fontSize: '0.69rem', color: 'var(--mist)' }}>
+                    Guárdala solo para ti (ej. en Notas bloqueadas). Sirve para recuperar todo tu historial si cambias de iPhone.
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 7 }}>
+              <button
+                className="btn-ghost"
+                style={{ fontSize: '0.74rem', padding: '8px 9px' }}
+                onClick={async () => {
+                  if (!window.confirm('Esto desactivará el enlace anterior de tu pareja y generará uno nuevo. ¿Continuar?')) return;
+                  const res = await rotatePartnerCode();
+                  onToast(res.ok ? 'Nuevo código de pareja generado' : res.error || 'Error');
+                }}
+              >
+                <RefreshCw size={13} /> Regenerar código
+              </button>
+              <button
+                className="btn-ghost"
+                style={{ fontSize: '0.74rem', padding: '8px 9px', borderColor: 'rgba(227,59,87,0.35)', color: '#FF9EB0' }}
+                onClick={async () => {
+                  if (!window.confirm('¿Eliminar la bóveda de la nube? Tus datos seguirán guardados localmente en este iPhone.')) return;
+                  await disconnectCloud(true);
+                  onToast('Bóveda eliminada de la nube · modo local activo');
+                }}
+              >
+                <CloudOff size={13} /> Borrar de la nube
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* STATE C: Connected as Partner (Tu teléfono) */}
+        {isPartnerMode && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <div style={{ fontSize: '0.78rem', color: 'var(--ivory-soft)' }}>
+              Estás viendo el reloj lunar de <strong>{settings.displayName || 'tu pareja'}</strong> en vivo.
+              Ella controla desde su iPhone qué detalles comparte contigo.
+            </div>
+            <button
+              className="btn-ghost"
+              style={{ borderColor: 'rgba(227,59,87,0.38)', color: '#FF9EB0' }}
+              onClick={async () => {
+                if (!window.confirm('¿Desvincular este teléfono de la vista de pareja?')) return;
+                await disconnectCloud(false);
+                onToast('Vista de pareja desvinculada');
+              }}
+            >
+              <CloudOff size={15} /> Desvincular este teléfono
+            </button>
+          </div>
+        )}
+      </section>
+
+      {/* SECTION 1: Manual Partner Share Generator (Owner only) */}
+      {!isPartnerMode && (
+        <section className="velvet-card crimson-edge">
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
           <HeartHandshake size={18} color="#E33B57" />
           <div>
@@ -205,6 +516,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           </button>
         </div>
       </section>
+      )}
 
       {/* SECTION 2: Install on iPhone Guide */}
       <button
@@ -236,7 +548,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         </span>
       </button>
 
-      {/* SECTION 3: Privacy Lock & Discreet Mode */}
+      {/* SECTION 3: Privacy Lock & Discreet Mode (Owner only) */}
+      {!isPartnerMode && (
+      <>
       <section className="velvet-card">
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
           <Lock size={17} color="#D9B26F" />
@@ -572,6 +886,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           <Trash2 size={14} /> Borrar todos los datos y recalibrar
         </button>
       </section>
+      </>
+      )}
     </div>
   );
 };
